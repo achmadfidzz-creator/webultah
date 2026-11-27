@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+<defs><radialGradient id="g" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#27324d"/><stop offset="1" stop-color="#10141f"/></radialGradient></defs>
+<rect width="600" height="800" fill="url(#g)"/>
+<rect x="30" y="30" width="540" height="740" fill="none" stroke="#e8c46a" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 8"/>
+<text x="300" y="380" font-size="150" text-anchor="middle">📻</text>
+<text x="300" y="520" font-family="Courier New, monospace" font-size="34" fill="#e8c46a" text-anchor="middle" letter-spacing="8">SCENE 03</text>
+<text x="300" y="570" font-family="Courier New, monospace" font-size="22" fill="#f5ecc8" fill-opacity=".7" text-anchor="middle">ganti dengan fotomu</text>
+<text x="300" y="610" font-family="Courier New, monospace" font-size="20" fill="#f5ecc8" fill-opacity=".5" text-anchor="middle">assets/foto3.jpg</text>
+</svg>
