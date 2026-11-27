@@ -4,9 +4,9 @@
    ========================================================= */
 window.CONFIG = {
   nama: "Kepi",
-  umur: 25,
-  tanggalTiket: "17 januari 2026",
-  tanggalPendek: "17 · 01 · 2026",
+  umur: 20,
+  tanggalTiket: "17 januari 2027",
+  tanggalPendek: "17 · 01 · 2027",
   jam: "19:00",
   studio: "Studio 25",
   kursi: "A-25",
@@ -14,7 +14,22 @@ window.CONFIG = {
   sutradara: "AKU",
   openingText: "Malam ini cuma ada satu bintang utama. Duduk yang nyaman, pertunjukannya baru mulai.",
 
-  musik: "assets/music.mp3",
+  musik: "assets/monokrom.mp3",
+
+  // Efek suara singkat. Suara lain (bip countdown, proyektor, popcorn,
+  // ding/buzz kuis, tiupan) sudah dibuat otomatis lewat kode.
+  efekSuara: {
+    aktif: true,
+    volume: 0.3,  // 0–1, sengaja lebih pelan dari musik
+    // Taruh file mp3 pendek di assets/sfx/ dengan nama di bawah ini.
+    // Selama file belum ada, momen itu diam saja (tidak error).
+    file: {
+      sobekTiket: "assets/sfx/sobek-tiket.mp3",     // tiket disobek
+      tirai:      "assets/sfx/tirai.mp3",           // tirai panggung terbuka
+      terompet:   "assets/sfx/terompet.mp3",        // setelah lilin ditiup
+      clapper:    "assets/sfx/clapperboard.mp3"     // Finale terbuka (kalau kosong, pakai bunyi "tak" bawaan)
+    }
+  },
 
   // Teater 1 — Reel Kenangan
   foto: [
@@ -34,7 +49,7 @@ window.CONFIG = {
     },
     {
       judul: "Scene 2 · Doa buat kamu",
-      isi: "Semoga di umur 25 ini kamu makin sehat, makin bahagia, dan dikelilingi orang-orang yang tulus sayang sama kamu."
+      isi: "Semoga di umur 20 ini kamu makin sehat, makin bahagia, dan dikelilingi orang-orang yang tulus sayang sama kamu."
     },
     {
       judul: "Scene 3 · Aku bangga",

@@ -60,26 +60,29 @@
 
   function updateMusicBtn() {
     const playing = !bgm.paused && !musicBroken;
-    musicBtn.classList.toggle("off", !musicWanted || musicBroken);
+    musicBtn.classList.toggle("off", !musicWanted);
     musicBtn.classList.toggle("playing", playing);
   }
   function playMusic() {
     musicWanted = true;
+    SFX.setEnabled(true);
     if (musicBroken) { updateMusicBtn(); return; }
     const p = bgm.play();
     if (p && p.catch) p.catch(() => { /* file belum ada / diblokir */ }).finally(updateMusicBtn);
     updateMusicBtn();
   }
   function pauseMusic(byUser) {
-    if (byUser) musicWanted = false;
+    if (byUser) { musicWanted = false; SFX.setEnabled(false); }
     bgm.pause();
     updateMusicBtn();
   }
   bgm.addEventListener("play", updateMusicBtn);
   bgm.addEventListener("pause", updateMusicBtn);
   musicBtn.addEventListener("click", () => {
-    if (musicBroken) { toast("File musik belum ada: " + (C.musik || "assets/music.mp3")); return; }
-    if (musicWanted && !bgm.paused) pauseMusic(true); else playMusic();
+    SFX.unlock();
+    if (musicWanted) { pauseMusic(true); toast("Suara dimatikan 🔇"); return; }
+    playMusic();
+    toast(musicBroken ? "File musik belum ada, efek suara tetap menyala" : "Suara dinyalakan 🔊");
   });
   updateMusicBtn();
 
@@ -116,6 +119,8 @@
   ticket.addEventListener("click", async () => {
     if (ticket.classList.contains("torn")) return;
     ticket.classList.add("torn");
+    SFX.unlock();
+    SFX.play("sobekTiket");
     resetProgress();
     playMusic();
     await wait(1250);
@@ -141,6 +146,7 @@
     await wait(300);
     leader.classList.add("on");
     leaderTxt.classList.add("on");
+    SFX.startProjector();
     await wait(900);
     for (const n of [3, 2, 1]) {
       if (run !== countdownRun) return;
@@ -150,6 +156,7 @@
       void leader.offsetWidth; // restart animasi
       leaderNum.classList.add("pop");
       leader.classList.add("sweeping");
+      SFX.play(n === 1 ? "beepAkhir" : "beep");
       await wait(TICK - 300);
       if (run !== countdownRun) return;
       if (n !== 1) { leaderNum.classList.remove("pop"); leaderNum.classList.add("out"); }
@@ -157,6 +164,7 @@
     }
     if (run !== countdownRun) return;
     flash.classList.add("go");
+    SFX.stopProjector();
     await wait(550);
     if (run === countdownRun) show("opening");
   };
@@ -169,7 +177,12 @@
     opening.classList.remove("play");
     void opening.offsetWidth;
     requestAnimationFrame(() => opening.classList.add("play"));
+    clearTimeout(curtainSfx);
+    curtainSfx = setTimeout(() => { if (current === "opening") SFX.play("tirai"); }, 700); // tirai mulai bergerak
   };
+  let curtainSfx;
+  leaveHooks.countdown = () => SFX.stopProjector();
+  leaveHooks.opening = () => clearTimeout(curtainSfx);
   // Lanjut ke lobby HANYA saat tombol "Masuk ke Bioskop" ditekan
   $("#enterBtn").addEventListener("click", () => { if (current === "opening") show("lobby"); });
 
@@ -250,6 +263,7 @@
       fin.classList.add("locked");
       fin.querySelector(".th-icon").textContent = "🔒";
       setTimeout(() => {
+        SFX.play("clapper");
         // Web Animations API supaya tidak bentrok dengan animasi CSS kartu
         fin.animate([
           { transform: "none", boxShadow: "0 0 0 transparent" },
@@ -398,6 +412,7 @@
   leaveHooks.t2 = () => { popRain.innerHTML = ""; };
 
   popcorn.addEventListener("click", () => {
+    SFX.play("popcorn");
     popcorn.classList.remove("shake");
     void popcorn.offsetWidth;
     popcorn.classList.add("shake");
@@ -461,6 +476,7 @@
     if (blown) return;
     blown = true;
     stopMic();
+    SFX.play("tiup");
     micBtn.disabled = true;
     micStatus.textContent = "";
     cakeHint.textContent = "Fuuuh… 🌬️";
@@ -470,6 +486,7 @@
       await wait(170);
     }
     await wait(300);
+    SFX.play("terompet");
     fireConfetti();
     wishEl.textContent = C.ucapanKue || "Make a wish… semoga semua yang kamu harapkan jadi kenyataan.";
     requestAnimationFrame(() => wishEl.classList.add("show"));
@@ -582,10 +599,12 @@
   video.addEventListener("error", () => videoFrame.classList.add("missing"));
   let musicWasOn = false;
   video.addEventListener("play", () => {
+    SFX.setSuppressed(true);
     musicWasOn = musicWanted && !bgm.paused;
     if (musicWasOn) bgm.pause();
   });
-  const resumeAfterVideo = () => { if (musicWasOn && musicWanted) { bgm.play().catch(() => {}); } musicWasOn = false; };
+  const resumeAfterVideo = () => {
+    SFX.setSuppressed(false); if (musicWasOn && musicWanted) { bgm.play().catch(() => {}); } musicWasOn = false; };
   video.addEventListener("pause", resumeAfterVideo);
   video.addEventListener("ended", resumeAfterVideo);
   leaveHooks.t4 = () => { if (!video.paused) video.pause(); };
@@ -614,6 +633,7 @@
     btns.forEach((b) => (b.disabled = true));
     const correct = i === q.answer;
     if (correct) score++;
+    SFX.play(correct ? "benar" : "salah");
     btns.forEach((b, bi) => {
       if (bi === q.answer) b.classList.add("correct");
       else if (bi === i) b.classList.add("wrong");

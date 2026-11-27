@@ -10,4 +10,6 @@ Taruh file berikut di folder ini:
                  SVG (foto1.svg ... foto6.svg). Ganti dengan foto asli (jpg/png,
                  sebaiknya portrait 3:4) lalu ubah path "src" di config.js.
 
+  sfx/        -> efek suara singkat (lihat sfx/README.txt)
+
 Semua nama file, teks, dan kuis bisa diubah di ../config.js
